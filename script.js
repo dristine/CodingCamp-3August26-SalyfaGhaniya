@@ -18,10 +18,17 @@ const CATEGORY_ICONS = {
   Other:         '📦',
 };
 
-/** Colors for the doughnut chart */
+/**
+ * Earthy-tone colors for the doughnut chart — one per category.
+ * Order matches: Food, Transport, Shopping, Bills, Entertainment, Other
+ */
 const CHART_COLORS = [
-  '#3b82f6', '#ef4444', '#22c55e',
-  '#f59e0b', '#8b5cf6', '#ec4899',
+  '#8B6F47', // Food       — Mocha Brown
+  '#B89A78', // Transport  — Warm Tan
+  '#6F5845', // Shopping   — Dark Walnut
+  '#A68A6D', // Bills      — Sand Brown
+  '#C7A982', // Entertainment — Light Caramel
+  '#59463A', // Other      — Deep Espresso
 ];
 
 /** Application state — loaded from / saved to LocalStorage */
@@ -290,21 +297,21 @@ function updateSpendingLimit() {
   if (rawPct >= 100) {
     bar.classList.add('bar-exceeded');
     status.textContent = 'Exceeded!';
-    status.className = 'text-xs font-medium text-red-500';
+    status.style.cssText = 'font-size:0.75rem;font-weight:600;color:#B85C4A;';
     warning.classList.remove('hidden');
-    warning.className = 'mt-3 p-3 rounded-xl text-sm font-medium bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 border border-red-300 dark:border-red-700';
+    warning.className = 'limit-warning-over mt-3 p-3 rounded-xl text-sm font-medium';
     warning.textContent = '⚠️ You have exceeded your monthly spending limit.';
   } else if (rawPct >= 80) {
     bar.classList.add('bar-warning');
     status.textContent = 'Warning';
-    status.className = 'text-xs font-medium text-yellow-500';
+    status.style.cssText = 'font-size:0.75rem;font-weight:600;color:#C98845;';
     warning.classList.remove('hidden');
-    warning.className = 'mt-3 p-3 rounded-xl text-sm font-medium bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border border-yellow-300 dark:border-yellow-700';
+    warning.className = 'limit-warning-near mt-3 p-3 rounded-xl text-sm font-medium';
     warning.textContent = '⚠️ You are close to your monthly spending limit.';
   } else {
     bar.classList.add('bar-normal');
     status.textContent = 'On track';
-    status.className = 'text-xs font-medium text-blue-500';
+    status.style.cssText = 'font-size:0.75rem;font-weight:600;color:#6B8F5E;';
     warning.classList.add('hidden');
   }
 }
@@ -340,14 +347,25 @@ function renderChart() {
   empty.classList.add('hidden');
 
   // Chart text colour depends on theme
-  const textColor = state.darkMode ? '#e5e7eb' : '#374151';
+  const textColor = state.darkMode ? '#F5EBDD' : '#5A4030';
+
+  // Assign earthy colors per category label (consistent mapping)
+  const COLOR_MAP = {
+    Food:          '#8B6F47',
+    Transport:     '#B89A78',
+    Shopping:      '#6F5845',
+    Bills:         '#A68A6D',
+    Entertainment: '#C7A982',
+    Other:         '#59463A',
+  };
+  const bgColors = labels.map(l => COLOR_MAP[l] || CHART_COLORS[0]);
 
   const chartData = {
     labels,
     datasets: [{
       data,
-      backgroundColor: CHART_COLORS.slice(0, labels.length),
-      borderColor:     state.darkMode ? '#1f2937' : '#ffffff',
+      backgroundColor: bgColors,
+      borderColor:     state.darkMode ? '#35251D' : '#FFFDF8',
       borderWidth:     3,
       hoverBorderWidth: 4,
       hoverOffset:     8,
